@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#14181F" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%97%BA%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+<title>나들이 체험 보드</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #5F646C;
+    --faint: #8E949C;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --green-bg: #E3F4E8;
+    --green-fg: #17603A;
+    --amber-bg: #FCEFD8;
+    --amber-fg: #754705;
+    --red-bg: #FBE5E3;
+    --red-fg: #8A2320;
+    --c-museum: #A8662B;
+    --c-art: #C24C7D;
+    --c-science: #2E6FD0;
+    --c-library: #2F8A57;
+    --c-experience: #7A57C9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #838994;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --green-bg: rgb(74 196 128 / .18);
+      --green-fg: #7CE0A5;
+      --amber-bg: rgb(240 180 80 / .18);
+      --amber-fg: #F3C46E;
+      --red-bg: rgb(240 110 100 / .18);
+      --red-fg: #FF9E95;
+      --c-museum: #DCA76A;
+      --c-art: #EE8FB5;
+      --c-science: #7AAEF5;
+      --c-library: #6BCB96;
+      --c-experience: #B69BF5;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    line-height: 1.45;
+  }
+  button { font: inherit; color: inherit; }
+  .wrap {
+    width: 100%;
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .hero {
+    border-radius: 20px;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 140% at 8% 0%, #2B4A72 0%, transparent 58%),
+      radial-gradient(110% 130% at 100% 100%, #1D5E55 0%, transparent 56%),
+      linear-gradient(180deg, rgb(8 12 18 / .20), rgb(8 12 18 / .58)),
+      #14181F;
+    color: #FFFFFF;
+    padding: 22px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+    text-wrap: balance;
+  }
+  .hero-sub {
+    margin: 0;
+    font-size: 13.5px;
+    color: rgb(255 255 255 / .78);
+  }
+  .hero-count {
+    margin: 4px 0 0;
+    display: inline-flex;
+    align-self: flex-start;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 700;
+    background: rgb(255 255 255 / .12);
+    border-radius: 999px;
+    padding: 8px 14px;
+    min-height: 40px;
+    color: #FFFFFF;
+  }
+  .hero-count .sep { color: rgb(255 255 255 / .45); font-weight: 400; }
+
+  /* 필터 */
+  .filters {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 12px 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .frow { min-width: 0; }
+  .chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px 2px;
+    min-width: 0;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    appearance: none;
+    border: none;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 0 15px;
+    min-height: 44px;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform .12s ease-out, background-color .16s ease-out, color .16s ease-out;
+  }
+  .chip:active { transform: scale(.97); }
+  .chip[aria-pressed="true"] {
+    background: var(--key);
+    color: var(--on-key);
+    font-weight: 700;
+  }
+  .age-row { display: flex; min-width: 0; }
+  .age-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 0 14px;
+    min-height: 40px;
+  }
+  .age-chip .sub { color: var(--quiet); font-weight: 500; }
+
+  .result-line {
+    margin: 2px 4px 0;
+    font-size: 12.5px;
+    color: var(--quiet);
+  }
+
+  /* 목록 */
+  .list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    min-width: 0;
+  }
+  @media (min-width: 720px) {
+    .list { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  }
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .card-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+    flex: 0 0 auto;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex: 0 0 auto;
+  }
+  .place {
+    font-size: 12.5px;
+    color: var(--quiet);
+    min-width: 0;
+    flex: 1 1 120px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 5px 10px;
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+  .badge.green { background: var(--green-bg); color: var(--green-fg); }
+  .badge.amber { background: var(--amber-bg); color: var(--amber-fg); }
+  .badge.red { background: var(--red-bg); color: var(--red-fg); }
+  .card h2 {
+    margin: 0;
+    font-size: 17.5px;
+    line-height: 1.32;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .meta {
+    margin: 0;
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+  }
+  .meta div {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 8px;
+    min-width: 0;
+  }
+  .meta dt {
+    font-size: 12.5px;
+    color: var(--quiet);
+    font-weight: 600;
+    margin: 0;
+  }
+  .meta dd {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.42;
+    min-width: 0;
+  }
+  .note {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .actions {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding-top: 2px;
+  }
+  .open {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: var(--fill);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 12px;
+    min-height: 46px;
+    padding: 0 12px;
+    transition: transform .12s ease-out, background-color .16s ease-out;
+  }
+  .open:active { transform: scale(.97); }
+  .toggles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    min-width: 0;
+  }
+  .toggle {
+    appearance: none;
+    border: none;
+    background: var(--fill);
+    color: var(--quiet);
+    font-size: 13.5px;
+    font-weight: 700;
+    border-radius: 12px;
+    min-height: 44px;
+    padding: 0 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    min-width: 0;
+    transition: transform .12s ease-out, background-color .16s ease-out, color .16s ease-out;
+  }
+  .toggle:active { transform: scale(.97); }
+  .toggle[aria-pressed="true"] {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .glyph { width: 17px; height: 17px; flex: 0 0 auto; }
+  .pickrow { margin: 2px 0 0; }
+  .pickrank {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 12px; font-weight: 700; line-height: 1.2;
+    color: var(--amber-fg); background: var(--amber-bg);
+    border-radius: 999px; padding: 4px 9px;
+  }
+  .pickrank.top { font-size: 12.5px; }
+  .empty {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 28px 18px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--quiet);
+  }
+  .foot {
+    margin: 4px 4px 0;
+    font-size: 12.5px;
+    color: var(--quiet);
+    line-height: 1.6;
+  }
+  .foot p { margin: 0 0 4px; }
+  :focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="glyph-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></symbol>
+    <symbol id="glyph-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></symbol>
+    <symbol id="glyph-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></symbol>
+    <symbol id="glyph-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></symbol>
+  </defs>
+</svg>
+<main class="wrap">
+  <header class="hero">
+    <h1>나들이 체험 보드</h1>
+    <p class="hero-sub">세종·대전·충남·충북·서울·부산·전남 · 2026-12-22 업데이트 · 💘 피피 강추 순</p>
+    <p class="hero-count" id="counts" aria-live="polite">전체 0곳 · 찜 0 · 신청 0 · 완료 0</p>
+  </header>
+
+  <section class="filters" aria-label="필터">
+    <div class="frow" role="group" aria-label="분야">
+      <div class="chips" id="f-cat"></div>
+    </div>
+    <div class="frow" role="group" aria-label="지역">
+      <div class="chips" id="f-region"></div>
+    </div>
+    <div class="frow" role="group" aria-label="보기">
+      <div class="chips" id="f-view"></div>
+    </div>
+    <div class="frow age-row">
+      <span class="age-chip" aria-label="대상 연령 기준">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-user"></use></svg>
+        초2 · 예비 초3 기준 <span class="sub">(2018년생 · 3월부터 초3)</span>
+      </span>
+    </div>
+  </section>
+
+  <p class="result-line" id="resultLine"></p>
+  <section class="list" id="list" aria-live="polite"></section>
+
+  <footer class="foot">
+    <p>※ 일정·요금은 기관 사정으로 바뀔 수 있어요. 신청·방문 전에 공식 페이지에서 꼭 확인하세요.</p>
+    <p>초2(2018년생)가 신청할 수 없는 초3 이상·중학생 전용 프로그램은 담지 않았어요. 2027년 3월부터는 초3 기준으로 봐 주세요.</p>
+    <p>💘 순서는 '피피 강추' 순 — 새로 생긴 체험 · 후기 좋은 곳 · 초2 아이에게 딱 맞는 것 · 마감 임박 순으로 매기고, 업데이트할 때마다 다시 매겨요.</p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var PREFIX = "wob_v1_";
+
+  var DATA = [
+    /* ───────── 세종 ───────── */
+    {
+      id: "sj_saerom_newton",
+      region: "세종", subregion: "세종 새롬동", place: "새롬청소년센터", category: "체험관",
+      title: `「뉴턴의 상상실험실」 2026 청소년동아리 겨울방학 멘토링`,
+      target: `2017~2018년생 (현 초2 딱 맞음) · 5회기 별개, 중복 신청 가능`,
+      period: `2027.1.9(토)·1.16(토) 5회기 (10:30 · 13:00 · 14:30)`,
+      apply: `2026.12.17~12.30 23:59 · 누리다 선착순 (회차 16명, 대기 10명)`,
+      fee: `무료`,
+      badge: `접수중 · 1자리`, badgeTone: "green", state: "open",
+      note: `1/9 10:30 '퇴적암(역암 모형 만들기)'이 15/16로 마지막 1자리예요. 블랙홀·부력·작용반작용·유체역학 4회는 대기 접수중이에요.`,
+      url: `https://www2.sejong.go.kr/youth/prog/progrm/kor/sub03_02/view.do?progrmNo=2151&tmeNo=1`
+    },
+    {
+      id: "sj_eduku_kdream",
+      region: "세종", subregion: "세종 조치원읍", place: "세종시교육청 교육문화원", category: "체험관",
+      title: `2027 겨울방학 꿈틀클래스`,
+      target: `유아(2020·21년생)~초·중·고·가족 · 초1~3 '꿈틀 캠프'·'꿈틀 배움터' 포함 (2026학년도 기준 → 현 초2 해당)`,
+      period: `2027.1.12~2.20 · 꿈틀 캠프 1.12~15 11:30~14:30, 배움터 주 1회 4주, 가족 토요 특강`,
+      apply: `2026.12.18 10:00~12.24 18:00 · 누리집 '학생교육-강좌신청' 선착순, 선정 발표 12.29`,
+      fee: `수강료 무료 (재료비 0~40,000원 별도)`,
+      badge: `12/24 마감`, badgeTone: "amber", state: "open",
+      note: `초1~3 '꿈틀 캠프'는 요리교실+연극교실을 이어서 하는 4일 집중 과정이에요(재료비 30,000원). 14강좌 199명, 정원 50% 미만 강좌는 폐강될 수 있어요.`,
+      url: `https://life.sje.go.kr/edu-culture`
+    },
+    {
+      id: "sj_arboretum_winter",
+      region: "세종", subregion: "세종 수목원로", place: "국립세종수목원", category: "체험관",
+      title: `겨울 전시 「겨울, 마음 조각집」 & 크리스마스 무료개장`,
+      target: `전 연령 (어린이 포함 가족)`,
+      period: `2026.11.27~2027.1.31 · 12.24~27 무료개장, 12.24~26 야간개장 17:00~21:00(입장마감 20:30), 12.28 휴관`,
+      apply: `기간 중 자유 관람 (예약 없음)`,
+      fee: `무료개장 기간 무료 · 평소 어린이(7~12세) 3,000원`,
+      badge: `12/24 무료개장`, badgeTone: "green", state: "idle",
+      note: `사계절전시온실·축제마당에서 새해 소망 '마음 조각'을 걸어 조각집을 완성해요. 25일 클래식·26일 마술·27일 재즈 공연이 오후 2시에 있어요.`,
+      url: `https://www.koagi.or.kr/www/user/bbs/BD_selectBbs.do?q_bbsDocNo=20261201163938508&q_bbsSn=1002`
+    },
+    {
+      id: "sj_childmuseum_heart",
+      region: "세종", subregion: "세종 어진동", place: "국립어린이박물관", category: "박물관",
+      title: `기획전 「마음이 궁금해」`,
+      target: `5세~12세 (현 초2 해당)`,
+      period: `2025.11.25~2027.8.29 · 1회차 09:30~13:00 / 2회차 14:00~17:30`,
+      apply: `국립박물관단지 통합예약시스템 사전 예약 · 2027.1.2부터 통합관람권`,
+      fee: `개인 2,000원 (2027.1.2부터 통합관람권)`,
+      badge: `관람중`, badgeTone: "green", state: "idle",
+      note: `소리·온기 조각 등 감각 작품으로 감정을 알아차리고 마음을 돌보는 방법을 만져 보는 전시예요. 1일 관람 인원이 1,100명으로 늘었어요.`,
+      url: `https://child.nmcik.or.kr/exhibitions/current/all/E5uGh8C4f89qUCQShTLUieBZpp3f97uUnuGgnUzlZwAgFmqre7c-lMu_`
+    },
+    {
+      id: "sj_childmuseum_pig",
+      region: "세종", subregion: "세종 어진동", place: "국립어린이박물관", category: "박물관",
+      title: `국제교류전 「볼 빨간 돼지의 종이 모험」`,
+      target: `어린이 동반 가족 (현 초2 포함)`,
+      period: `2026.7.21~2027.2.28`,
+      apply: `국립박물관단지 통합예약시스템(reserve.nmcik.or.kr) 사전 예약`,
+      fee: `통합관람권 개인 2,000원`,
+      badge: `2/28까지`, badgeTone: "amber", state: "idle",
+      note: `오스트리아 그라츠어린이박물관 FRida & freD가 가져온 종이 세계 체험전이에요. 종이 한 장이 움직이며 펼쳐지는 상상을 자유롭게 탐험해요.`,
+      url: `https://webzine.mynewsletter.co.kr/newsletter/nmcik/2612/mail.html`
+    },
+
+    /* ───────── 대전 ───────── */
+    {
+      id: "dj_nsm_winterclass",
+      region: "대전", subregion: "대전 유성구", place: "국립중앙과학관", category: "과학관",
+      title: `2027 겨울방학 과학교실`,
+      target: `유아(5세)~중학생 · 초1~2 반 있음 (2026학년도 기준 → 현 초2 해당)`,
+      period: `2027.1.5~1.22 (1·2·3기수, 2~8시간 과정)`,
+      apply: `1기 12.16 / 2기 12.23 / 3기 12.30 10:00부터 선착순 · 교육생 이름으로 회원가입 필수`,
+      fee: `43,000원(4시간) / 72,000원(8시간)`,
+      badge: `2·3기 순차접수`, badgeTone: "amber", state: "open",
+      note: `'AI의 몸을 설계하기', '와글와글 지구 연구소' 등 초1~2 대상 16명 소수 수업이 기수마다 열려요. 신청 후 온라인 결제까지 마쳐야 확정돼요.`,
+      url: `https://www.science.go.kr/mps/1093/bbs/163/moveBbsNttDetail.do?nttSn=50388`
+    },
+    {
+      id: "dj_kids_center",
+      region: "대전", subregion: "대전 유성구", place: "대전어린이회관", category: "체험관",
+      title: `겨울방학 아동전문프로그램 (리틀쉐프 요리 · 마술 · 과학 · 씽크블럭)`,
+      target: `4세 이상(요리) / 6세 이상(마술·과학·블럭) → 현 초2 해당 · 보호자 1명 참여(예약 필수)`,
+      period: `주말 상시 + 겨울방학 평일 (12.19~1.31 주제별 상이)`,
+      apply: `홈페이지 예약 (당일 잔여석 있으면 현장발권)`,
+      fee: `개인 12,000원 · 같은 회차 상상누리숲 아동1+보호자1 무료`,
+      badge: `주말·방학 접수중`, badgeTone: "green", state: "open",
+      note: `요리는 12/19~20 씨리얼 쿠키, 1/2~3 잼쿠키, 1/16~17 크림 스파게티 등 주제가 매주 바뀌어요. 당일 예약·현장발권은 취소가 안 돼요.`,
+      url: `https://www.djkids.or.kr/content.do?key=m2008167897574`
+    },
+    {
+      id: "dj_edu_science",
+      region: "대전", subregion: "대전 유성구", place: "대전교육과학연구원 과학체험관", category: "과학관",
+      title: `1월 전시관 관람 (기초·미래과학관 / 놀이과학관)`,
+      target: `놀이과학관 만 3세~초2학년 (딱 맞음) · 기초·미래과학관 유아~일반`,
+      period: `2027.1.1~1.31 · 동절기 1회차 10:00 / 2회차 13:20 / 3회차 15:00`,
+      apply: `2026.12.15~2027.1.31 누리집 선착순 (전월 15일 10:00 오픈)`,
+      fee: `무료`,
+      badge: `접수중`, badgeTone: "green", state: "open",
+      note: `놀이과학관은 '물과 놀자'·토네이도 체험 등 초등 2학년까지를 위한 놀이형 과학관이에요. 초3부터는 놀이과학관 입장이 안 되니 지금이 마지막 기회예요.`,
+      url: `https://desre.djsch.kr/des/exprn/selectExprnList.do?m=081402&s=des`
+    },
+    {
+      id: "dj_jinjam_lib",
+      region: "대전", subregion: "대전 유성구", place: "진잠도서관", category: "도서관",
+      title: `1~2학년 겨울방학 특강 「할머니 옷장에 역사가 숨어 있어요」`,
+      target: `초등 1~2학년 (딱 맞음) · 15명`,
+      period: `2027.1.19~1.22 14:00~15:30 (4회)`,
+      apply: `2026.12.22 09:00~2027.1.12 18:00 · 유성구립도서관 누리집 선착순`,
+      fee: `재료비 15,000원`,
+      badge: `12/22 오픈`, badgeTone: "amber", state: "soon",
+      note: `할머니 옷장 속 옛 물건으로 우리 역사를 만져 보는 4일 특강이에요. 같은 도서관 3~5학년 특강도 함께 열려요.`,
+      url: `https://daejeoni.or.kr/dolbom/parnts/edu/list.do`
+    },
+    {
+      id: "dj_prehistory",
+      region: "대전", subregion: "대전 유성구", place: "대전선사박물관", category: "박물관",
+      title: `특별전 「노은동, 청동기시대의 집」`,
+      target: `전 연령 (초2 가족 관람 가능)`,
+      period: `2026.12.9~2027.5.30 · 2층 기획전시실 · 동절기 10:00~18:00 (월 휴관)`,
+      apply: `기간 중 자유 관람`,
+      fee: `무료`,
+      badge: `전시중`, badgeTone: "green", state: "idle",
+      note: `박물관 바로 옆 은구비역사공원 일대에서 나온 3,000년 전 집터와 살림살이를 처음 한자리에서 보여 줘요.`,
+      url: `https://www.daejeon.go.kr/pre/board/musBoardDataView.do?bbsCode=news&boardDataSeq=12373&menuSeq=771`
+    },
+    {
+      id: "dj_citymuseum",
+      region: "대전", subregion: "대전 유성구", place: "대전시립박물관", category: "박물관",
+      title: `특별전 「조선 선비 인생게임」`,
+      target: `전 연령 · 승경도놀이 직접 체험 (현 초2 OK)`,
+      period: `2026.11.5~2027.3.31 · 10:00~18:00 (월 휴관)`,
+      apply: `기간 중 자유 관람`,
+      fee: `무료`,
+      badge: `전시중`, badgeTone: "green", state: "idle",
+      note: `조선 선비의 과거·혼례 유물을 살펴보고, 복잡한 관료 체계를 담은 승경도놀이 게임을 직접 해 볼 수 있어요.`,
+      url: `https://www.mcst.go.kr/site/s_culture/culture/cultureView.jsp?pRo=874&pSeq=77889`
+    },
+    {
+      id: "dj_artmuseum",
+      region: "대전", subregion: "대전 유성구", place: "대전시립미술관", category: "미술관",
+      title: `지역미술조명사업III 「선과 색, 지역의 기억」`,
+      target: `전 연령 (보호자 동반 관람)`,
+      period: `2026.10.21~2027.1.31 · 1~4전시실 · 동절기 10:00~18:00 (월 휴관)`,
+      apply: `기간 중 자유 관람`,
+      fee: `어른 500원 · 9~24세 300원 (6세 이하 무료)`,
+      badge: `1/31까지`, badgeTone: "amber", state: "idle",
+      note: `이종상·유희영·이철주·하동철 네 작가의 선과 색 작업 100점을 모은 전시예요. 입장은 종료 1시간 전까지예요.`,
+      url: `https://www.daejeon.go.kr/dma/DmaExhibView.do?exSeq=106392&exType=02&menuSeq=6084&pageIndex=1`
+    },
+
+    /* ───────── 충남 ───────── */
+    {
+      id: "cn_gongju_gyeryong",
+      region: "충남", subregion: "충남 공주시", place: "국립공주박물관", category: "박물관",
+      title: `특별전 「한국의 영산, 계룡산」`,
+      target: `전 연령 (초2 가족 관람 가능)`,
+      period: `2026.9.22~2027.3.1 · 기획전시실 · 화~일 09:00~18:00 (월 휴관)`,
+      apply: `기간 중 자유 관람`,
+      fee: `무료`,
+      badge: `전시중`, badgeTone: "green", state: "idle",
+      note: `보물 12점을 포함한 계룡산 유물 150건과 영상, 개관 80주년 기념 특별전이에요. 같은 기간 '1,500년의 동행' 전시도 열려요.`,
+      url: `https://gongju.museum.go.kr/prog/speclDspy/kor/sub02_02_01/view.do?dspyNo=97`
+    },
+    {
+      id: "cn_gongju_craft",
+      region: "충남", subregion: "충남 공주시", place: "국립공주박물관", category: "박물관",
+      title: `[특별전 연계] 우리 가족 슬기로운 공작생활 – 생태계의 터전 계룡산`,
+      target: `초등학교 이상 어린이 동반 가족 (현 초2 해당) · 회차 30명`,
+      period: `2026.12.26(토) / 2027.1.23(토) / 2.27(토) 14:00~15:30`,
+      apply: `해당 주 월요일 10:00~전날 16:00 선착순 (12.26분은 12.21 10:00 오픈)`,
+      fee: `무료`,
+      badge: `12/21 오픈`, badgeTone: "amber", state: "soon",
+      note: `이끼로 계룡산 생태계 테라리움을 만드는 가족 수업이에요. 보호자·어린이 입실 인원을 합쳐 예약하고, 당일 취소·불참 시 3개월 참여가 제한돼요.`,
+      url: `https://gongju.museum.go.kr/prog/eduPrgrm/kor/sub03_01/view.do?prgrmNo=1089`
+    },
+    {
+      id: "cn_science_edu",
+      region: "충남", subregion: "충남 아산시", place: "충청남도교육청과학교육원", category: "과학관",
+      title: `겨울방학 중 과학탐구교실`,
+      target: `유아(보호자 동반)·초1~6·중학생 학년별 (현 초2 해당)`,
+      period: `2027.1.12~14 / 1.19~21 · 오전 10:00 · 오후 14:00 (90분)`,
+      apply: `2027.1.5 09:00~1.7 17:00 · 교육원 누리집 [예약]-[방학 중 과학탐구교실]`,
+      fee: `무료 (기관 홈페이지 확인)`,
+      badge: `1/5 오픈`, badgeTone: "amber", state: "soon",
+      note: `생태환경·천문우주(태양과 달)·전자현미경·전기회로 등 학년별 주제를 골라 듣는 방학 과학교실이에요. 초1~2는 현직 초등교사가 강의해요.`,
+      url: `https://www.cnse.or.kr/main/main.action`
+    },
+    {
+      id: "cn_gongju_lib",
+      region: "충남", subregion: "충남 공주시", place: "공주도서관", category: "도서관",
+      title: `2027 겨울방학 독서교실 「책 읽는 꼬마 로봇 과학자 Ⅱ」`,
+      target: `초등 1~2학년 (딱 맞음) · 12명`,
+      period: `2027.1.27~28 (수·목) 10:30~14:50 · 점심 제공`,
+      apply: `2026.12.22 10:00~2027.1.8 18:00 · 평생교육정보시스템(cnall.or.kr) 선착순`,
+      fee: `무료 (재료비 무료)`,
+      badge: `12/22 오픈`, badgeTone: "amber", state: "soon",
+      note: `그림책 2권을 읽고 상상 빵·문어 옷 만들기와 테일봇·뚜루뚜루 로봇 코딩을 해요. Ⅰ·Ⅱ반은 내용이 달라요.`,
+      url: `https://www.cnall.or.kr/lecture/lectureDetail.do?lectureIdx=39042`
+    },
+    {
+      id: "cn_asan_lib",
+      region: "충남", subregion: "충남 아산시", place: "아산도서관", category: "도서관",
+      title: `겨울독서교실 ① 「독서오락실! 다섯 가지 독서의 즐거움」`,
+      target: `초등 1~2학년 (딱 맞음) · 15명`,
+      period: `2027.1.11~15 (월~금) 10:00~11:30`,
+      apply: `2026.12.15~12.21 · cnall.or.kr 선착순 (현재 7/15 신청)`,
+      fee: `무료`,
+      badge: `12/21 마감`, badgeTone: "red", state: "open",
+      note: `5일 동안 다섯 가지 방법으로 책을 즐기는 겨울독서교실이에요. 초3~4학년반도 함께 모집 중이에요.`,
+      url: `https://www.cnall.or.kr/lecture/lectureList.do?lectureDiv1Cd=&organIdxArr=13&searchTab=ING`
+    },
+
+    /* ───────── 충북 ───────── */
+    {
+      id: "cb_cheongju_song",
+      region: "충북", subregion: "충북 청주시 상당구", place: "국립청주박물관", category: "박물관",
+      title: `테마전 「우암 송시열의 마지막 당부 直 곧음」`,
+      target: `전 연령 (초2 가족 관람 가능)`,
+      period: `2026.12.23~2027.3.14 · 특별전시실(청명관) · 09:00~18:00 (월 휴관)`,
+      apply: `기간 중 자유 관람`,
+      fee: `무료`,
+      badge: `12/23 개막`, badgeTone: "amber", state: "soon",
+      note: `개관 40주년·송시열 탄생 420주년 기념 테마전이에요. 미술실·금관실은 12.27까지 임시 휴실 후 12.29 재개관해요.`,
+      url: `https://cheongju.museum.go.kr/www/index.do`
+    },
+    {
+      id: "cb_artmuseum",
+      region: "충북", subregion: "충북 청주시", place: "청주시립미술관", category: "미술관",
+      title: `기획전 「세상의 모든 것—시들고 피어나고 그렇게 살아가고」`,
+      target: `전 연령 · 18세 이하 무료 (현 초2 OK)`,
+      period: `2026.11.17~2027.2.9 · 1~3층 · 10:00~18:00 (월 휴관)`,
+      apply: `기간 중 자유 관람`,
+      fee: `성인 1,000원 · 18세 이하 무료`,
+      badge: `전시중`, badgeTone: "green", state: "idle",
+      note: `먹과 선, 자연과 생명의 순환을 그린 강호생·이용택·이홍원 세 작가의 기획전이에요. 1층 미디어 전시실 《한우리: 포털》도 함께 열려요.`,
+      url: `https://cmoa.cheongju.go.kr/www/speclExbiView.do?exbiNo=868&key=61&kindExhi=&pageIndex=1&pageUnit=10&searchCnd=all&searchKrwd=`
+    },
+    {
+      id: "cb_nature_exhibit",
+      region: "충북", subregion: "충북 청주시 상당구", place: "충북자연과학교육원", category: "과학관",
+      title: `2026 기획전시 「생각 중」`,
+      target: `도내 학생·보호자·일반 (현 초2 OK)`,
+      period: `2026.12.5~2027.2.28 · 지하 1층`,
+      apply: `기간 중 자유 관람`,
+      fee: `무료`,
+      badge: `전시중`, badgeTone: "green", state: "idle",
+      note: `겨울방학 기간에 아이와 함께 들를 수 있는 기획전시예요. 같은 건물 미래교육관에서 PLAY 과학교실도 열려요.`,
+      url: `https://www.cbnse.go.kr/sub.php?menukey=32`
+    },
+    {
+      id: "cb_science_center",
+      region: "충북", subregion: "충북 청주시 상당구", place: "충북과학체험관", category: "과학관",
+      title: `상설 체험관 (새 체험물 개장)`,
+      target: `유아~초등 (현 초2 OK)`,
+      period: `12.21~24 임시휴관 → 12.26(토) 새 체험물 운영 · 화~일 09:45~11:45 / 13:00~17:00`,
+      apply: `온라인 예약 (이용일 14일 전부터, 1인 최대 6명) · 마감 시 현장발권(10:30 · 14:00)`,
+      fee: `무료`,
+      badge: `12/26 재개관`, badgeTone: "amber", state: "soon",
+      note: `신규 체험물 설치로 12/21~24 쉬어요. 상상·발견·신비·과학놀이터가 무료로 열려 있어요.`,
+      url: `https://www.cbnse.go.kr/playscience/sub.php?menukey=200`
+    },
+    {
+      id: "cb_chungju_weather",
+      region: "충북", subregion: "충북 충주시", place: "국립충주기상과학관", category: "과학관",
+      title: `겨울방학 자유 관람 (1~2월)`,
+      target: `전 연령 · 7~18세 1,000원, 6세 이하 무료 (현 초2 해당)`,
+      period: `2027.1.2~2.28 · 화~일 10:00~17:30 (매표 마감 17:00, 월 휴관)`,
+      apply: `기간 중 자유 관람 (방학 기간 단체예약 미운영)`,
+      fee: `어린이·청소년 1,000원 / 어른 2,000원 · 국가유공자·유족·동반 보호자 1인 무료`,
+      badge: `1~2월 관람`, badgeTone: "green", state: "idle",
+      note: `구름·비·태풍의 원리를 몸으로 체험하는 기상과학관이에요. 방학 기간에는 예약 없이 자유롭게 관람할 수 있어요.`,
+      url: `https://science.kma.go.kr/chungju/company/visitor`
+    },
+
+    /* ───────── 서울 ───────── */
+    {
+      id: "seo_gwacheon",
+      region: "서울", subregion: "경기 과천시", place: "국립과천과학관", category: "과학관",
+      title: `2027 겨울방학 특별 개인교육`,
+      target: `예비 초2~3 (2018~2019년생) 반 포함 → 2018년생 현 초2 해당`,
+      period: `1기 1.19~22 / 2기 1.26~29 (4차시) · 3기 2.2~4 (3차시) · 오전 10:00 · 오후 14:00`,
+      apply: `연간회원 1.12 10:00 · 일반 1.13 10:00~1.14(1기)·1.19(2기)·1.26(3기) 선착순`,
+      fee: `4차시 120,000원 · 3차시 90,000원 (연간회원 20% · 다자녀 10% 할인)`,
+      badge: `1/13 오픈`, badgeTone: "amber", state: "soon",
+      note: `'과학수사 탐험대 A/B', '호기심 상상 공작소' 등 초2~3 전용 반이 있어요. 자녀 ID로 회원가입 후 교육관 개인예약, 신청 후 1시간 안에 결제해야 해요.`,
+      url: `https://www.sciencecenter.go.kr/edu/user/bbs/noticeView.do?idx=175`
+    },
+    {
+      id: "seo_child_science",
+      region: "서울", subregion: "서울 종로구", place: "국립어린이과학관", category: "과학관",
+      title: `2027 겨울방학 과학탐구`,
+      target: `초등 1~4학년 (2026학년도 기준 · 초1~2 반 있음 → 현 초2 해당)`,
+      period: `2027.1.20~2.20 기수별 2일 (1·2기 1/20~23, 3·4기 1/27~30, 5·6기 2/17~20)`,
+      apply: `1·2기 12.18 11:00 / 3·4기 12.18 14:00 / 5·6기 1.20 11:00~교육 전날 · 온라인 선착순`,
+      fee: `25,000원 (2일 과정 · 반별 12명)`,
+      badge: `접수중`, badgeTone: "green", state: "open",
+      note: `실험탐구(눈사람·공기), AI탐구(햄스터 월드컵), 전시탐구(광물·사라지는 동물) 과정이 있어요. 수강생과 보호자 1인은 상설전시관 무료 입장이에요.`,
+      url: `https://www.sciencecenter.go.kr/csc/reserve/edu-reserve`
+    },
+    {
+      id: "seo_seoul_science",
+      region: "서울", subregion: "서울 노원구", place: "서울시립과학관", category: "과학관",
+      title: `(가족 과정) 내 손 안의 과학, 겨울을 담다`,
+      target: `가족 2인 이상 (보호자 1인 + 예비 초등 2학년 이상 → 2018년생 예비 초3 해당)`,
+      period: `2026.12.19~2027.1.22 · 10:00~11:40 / 14:00~15:40`,
+      apply: `2026.12.11 10:00~2027.1.22 09:00 · 서울시 공공서비스예약 선착순 (회차 20명)`,
+      fee: `1인 10,000원`,
+      badge: `접수중`, badgeTone: "green", state: "open",
+      note: `솜씨·정성·자연·예술 네 분야 겨울 공예를 과학 원리와 함께 만드는 가족 워크숍이에요. 2~4명 단위로 신청해요.`,
+      url: `https://science.seoul.go.kr/sciEdu/experience?menuId=70`
+    },
+    {
+      id: "seo_bukseoul",
+      region: "서울", subregion: "서울 노원구", place: "서울시립 북서울미술관", category: "미술관",
+      title: `Buk SeMA 어린이 방학 프로그램 「배낭 탐험가!」`,
+      target: `만 3세~초등학생 (보호자 동반 → 현 초2 해당)`,
+      period: `2026.12.15~2027.2.26 · 화~금 10:30~12:30 / 13:30~16:30 (주말·공휴일 제외)`,
+      apply: `현장 접수 (1층 안내데스크 옆 교구 대여 · 보호자 신분증)`,
+      fee: `무료`,
+      badge: `무료상시`, badgeTone: "green", state: "idle",
+      note: `배낭 속 도구로 전시 《권병준: 내 마음속에 너는》을 탐험하는 자율 체험 프로그램이에요.`,
+      url: `https://sema.seoul.go.kr/kr/whatson/education/detail?acadmyEeNo=1613637`
+    },
+    {
+      id: "seo_cheonggye",
+      region: "서울", subregion: "서울 성동구", place: "청계천박물관", category: "박물관",
+      title: `2027 겨울방학 가족 교육 「뚝딱뚝딱! 청계천 판잣집」`,
+      target: `예비 초등 2~4학년 동반 직계가족 (가족 2~4명) → 현 초2 해당`,
+      period: `2027.1.12~21 화·수·목 10:00~12:00 / 14:00~16:00 (총 12회)`,
+      apply: `2026.12.21 14:00~2027.1.20 09:00 · 서울시 공공서비스예약 선착순 (회차 12가족)`,
+      fee: `무료`,
+      badge: `12/21 오픈`, badgeTone: "amber", state: "soon",
+      note: `상설전시실·근현대체험실을 돌고 1950~60년대 청계천 판잣집 모형을 가족당 1세트 만들어요.`,
+      url: `https://yeyak.seoul.go.kr/web/reservation/selectReservView.do?rsv_svc_id=S261211092928229718`
+    },
+    {
+      id: "seo_life_museum",
+      region: "서울", subregion: "서울 노원구", place: "서울생활사박물관", category: "박물관",
+      title: `겨울방학 「조각조각 가족이야기 엮기 – 공릉동 할아버지·할머니댁 나들이」`,
+      target: `초등학생 동반 가족 (회당 10가족 20명 내외 → 현 초2 해당)`,
+      period: `2027.1.13~15 / 1.20~22 (수~금) 10:00~12:00 / 13:30~15:30`,
+      apply: `2026.12.17 09:00~2027.1.7 16:00 · 서울시 공공서비스예약 선착순 (1가족 1회)`,
+      fee: `무료`,
+      badge: `접수중`, badgeTone: "green", state: "open",
+      note: `전시 관람과 활동지로 삼대의 생활 모습을 찾고, 스칸디아모스로 우리 가족 캔버스 액자를 만들어요.`,
+      url: `https://yeyak.seoul.go.kr/web/reservation/selectReservView.do?rsv_svc_id=S261208093048772565`
+    },
+    {
+      id: "seo_omppang",
+      region: "서울", subregion: "서울 노원구", place: "서울생활사박물관", category: "체험관",
+      title: `어린이체험실 「옴팡」 개인 관람 예약`,
+      target: `보호자 동반 36개월~초등학생 (현 초2 해당)`,
+      period: `2027.1.2~12.31 · 화~일 3회차 (09:40 / 13:00 / 15:30, 회차 120분)`,
+      apply: `관람일 14일 전 09:00~전날 23:00 · 서울시 공공서비스예약 (화~목 1회차는 단체 전용)`,
+      fee: `무료`,
+      badge: `12/19 예약오픈`, badgeTone: "green", state: "open",
+      note: `놀이와 체험으로 서울 사람들의 일상을 경험하는 어린이 체험실이에요. 현장 접수는 회차당 30명 선착순이에요.`,
+      url: `https://yeyak.seoul.go.kr/web/reservation/selectReservView.do?rsv_svc_id=S261124094217488897`
+    },
+    {
+      id: "seo_national_child",
+      region: "서울", subregion: "서울 용산구", place: "국립중앙박물관 어린이박물관", category: "박물관",
+      title: `어린이박물관 상설 관람`,
+      target: `어린이 동반 가족 (현 초2 OK)`,
+      period: `화~일 09:30~17:20 · 하루 5회`,
+      apply: `국립중앙박물관 누리집 사전 예약 (회차별)`,
+      fee: `무료`,
+      badge: `무료상시`, badgeTone: "green", state: "idle",
+      note: `우리 문화유산을 놀이로 만나는 어린이 전용 상설 박물관이에요. 상설전시관 관람과 함께 동선을 짜기 좋아요.`,
+      url: `https://mvcm.museum.go.kr/CHILD/main/index.do`
+    },
+
+    /* ───────── 부산 ───────── */
+    {
+      id: "busan_sciport",
+      region: "부산", subregion: "부산 기장군", place: "국립부산과학관", category: "과학관",
+      title: `2027 겨울학기 개인교육`,
+      target: `2027년 기준 예비 초3(2018년생)~ → 2018년생은 '예비 초3 이상'으로 신청`,
+      period: `2027.1.2~2.28 · 평일(화~금) 5주 / 주말(토·일) 8주`,
+      apply: `2026.12.16 16:00~ (예비 초3 이상) · 교육 시작 3일 전 마감 · 누리집 선착순 결제까지`,
+      fee: `강좌별 상이 (기관 홈페이지 확인)`,
+      badge: `접수중`, badgeTone: "green", state: "open",
+      note: `창의탐구·실험탐구·인공지능·창작메이커 등 6개 분야 108개 프로그램이에요. 2027년 진급 학년 기준이라 2018년생은 예비 초3으로 신청해요.`,
+      url: `https://www.sciport.or.kr/kor/CMS/Board/Board.do?board_seq=16662&mCode=MN042&mgr_seq=2&mode=view`
+    },
+    {
+      id: "busan_sea_museum",
+      region: "부산", subregion: "부산 영도구", place: "국립해양박물관", category: "박물관",
+      title: `기획전 「바닷길이 바꾼 세계」 + 어린이박물관`,
+      target: `전 연령 · 어린이박물관은 6~10세 중심 (현 초2 해당)`,
+      period: `2026.12.1~2027.2.28 (남만병풍 1.13까지) · 어린이박물관 화~일 10:00~17:00`,
+      apply: `기획전 자유 관람 · 어린이박물관은 누리집 중단(12.28 예정) 기간 현장 선착순`,
+      fee: `무료`,
+      badge: `전시중`, badgeTone: "green", state: "idle",
+      note: `17세기 남만병풍과 유럽·동아시아 해상무역 유물, 아이들이 무늬를 칠해 열쇠고리를 만드는 체험 공간이 있어요. 방문 전 누리집 재개 여부를 확인하세요.`,
+      url: `https://www.mmk.or.kr/?cate=1&folder=education&page=list&status=present&type=C`
+    },
+    {
+      id: "busan_art",
+      region: "부산", subregion: "부산 해운대구", place: "부산시립미술관", category: "미술관",
+      title: `어린이갤러리 《안전기지 Safe Base》`,
+      target: `어린이·가족 (현 초2 OK)`,
+      period: `2026.9.17~2027.5.30 · 지하1층 어린이갤러리 · 10:00~18:00 (월 휴관)`,
+      apply: `기간 중 자유 관람`,
+      fee: `무료`,
+      badge: `전시중`, badgeTone: "green", state: "idle",
+      note: `몸의 움직임에 반응하는 구조물과 AI 인터랙티브 작품으로 아이가 미술관과 관계를 맺는 전시예요.`,
+      url: `https://art.busan.go.kr/tblTsite07Display/viewFutureClient.nm?id=2026091311062417`
+    },
+    {
+      id: "busan_library",
+      region: "부산", subregion: "부산 부산진구", place: "부산시민도서관", category: "도서관",
+      title: `방학특강 「깔깔 책 읽기 교실(초 1~2)」`,
+      target: `초등 1~2학년 (딱 맞음) · 15명`,
+      period: `2027.1.6~1.15`,
+      apply: `2026.12.22 10:00~12.28 17:00 · 부산광역시교육청 통합예약포털 선착순`,
+      fee: `무료`,
+      badge: `12/22 오픈`, badgeTone: "amber", state: "soon",
+      note: `초1~2학년이 함께 책을 읽고 놀이하는 방학특강이에요. 같은 도서관에 초1~2 대상 체스·미술·글씨 교실도 함께 열려요.`,
+      url: `https://home.pen.go.kr/yeyak/edu/lib/selectEduInfo.do?eduSeq=12215&srchEduCtgry=465`
+    },
+    {
+      id: "busan_children_pia",
+      region: "부산", subregion: "부산 부산진구", place: "부산광역시교육청어린이창의교육관", category: "체험관",
+      title: `전시관 관람 & 전시 체험프로그램`,
+      target: `어린이 동반 가족 (5세 이상 체험 · 8세 이상 VR 등 → 현 초2 해당)`,
+      period: `화~일 운영 · 동절기 평일 12:00~16:30 / 주말·공휴일 09:30~16:30`,
+      apply: `예약 없이 현장 입장 · 체험프로그램은 현장 선착순 접수·발권`,
+      fee: `무료 (기관 홈페이지 확인)`,
+      badge: `무료상시`, badgeTone: "green", state: "idle",
+      note: `주말마다 과학놀이·별자리 이야기·가족 보드게임·VR 체험을 현장에서 바로 즐길 수 있어요.`,
+      url: `https://home.pen.go.kr/childpia/cm/cntnts/cntntsView.do?cntntsId=2498&mi=14571`
+    },
+    /* ───────── 2026-12-22 추가: 우주·천문 체험 ───────── */
+    {
+      id: "sj_kidsastro_family",
+      region: "세종", subregion: "세종 장군면", place: "세종어린이천문대", category: "과학관",
+      title: `「가족과 함께하는 우주여행」 겨울밤 천체관측`,
+      target: `가족(보호자 동반) · 초등 자녀 포함 가족 (최대 7가족)`,
+      period: `2027.1.10(일) 19:00~21:50`,
+      apply: `어린이천문대 홈페이지 예약 · 모집중`,
+      fee: `80,000원 (1가족)`,
+      badge: `1/10 모집중`, badgeTone: "green", state: "open",
+      note: `강의(별과 우주) → 별자리판 만들기 → 망원경 사용법·야외 관측 실습 → 시뮬레이션. 세종 장군면 금송로 293 · 문의 044-867-1730. 겨울 밤이라 패딩·장갑·핫팩 챙기세요.`,
+      url: `https://www.astrocamp.net/reservation/apply/?program_id=1139`
+    },
+    {
+      id: "dj_astro_craft",
+      region: "대전", subregion: "대전 유성구", place: "대전시민천문대", category: "과학관",
+      title: `2027 겨울방학 천문공작교실`,
+      target: `초등 3학년 이상 (※ 현 초2는 아직 해당 안 됨 — 3월 이후 참고)`,
+      period: `2027.1.10·17·24·31(일) 15:00~16:30 (4회, 회차마다 다른 공작)`,
+      apply: `12.29(화) 14:00부터 온라인 예약 · 회차당 20명`,
+      fee: `10,000원 (회차)`,
+      badge: `12/29 14:00 오픈`, badgeTone: "amber", state: "soon",
+      note: `자동회전 태양계 만들기(1/10) · 오르골 입체 태양계(1/17) · 지점토 태양계(1/24) · 오르골 자동회전 태양계(1/31). 보호자 동반 참석은 불가해요.`,
+      url: `https://www.djstar.kr/bbs/board.php?bo_table=web_notice&wr_id=172`
+    },
+
+    /* ───────── 2026-12-22 추가: 나로호 쏘아올린 곳 (전남 고흥) ───────── */
+    {
+      id: "jn_naro_center",
+      region: "전남", subregion: "전남 고흥군", place: "나로우주센터 우주과학관", category: "과학관",
+      title: `나로우주센터 우주과학관 (나로호 쏘아올린 곳)`,
+      target: `전 연령 · 어린이·청소년(8~19세) 2,000원, 7세 이하 무료`,
+      period: `상시 관람 10:00~17:30 (입장마감 17:00, 월 휴관)`,
+      apply: `예약 없이 자유 관람 · 주말 우주과학교실은 현장 선착순`,
+      fee: `성인 4,000원 · 어린이·청소년 2,000원`,
+      badge: `상시 관람`, badgeTone: "green", state: "idle",
+      note: `주말 우주과학교실: 손 펌프 로켓 만들기 11:00(어린이·재료비 2,000원) · 누리호 만들기 14:00(초등 고학년~·12,000원). 같은 고흥에 국립청소년우주센터 '가족 우주과학캠프'(1/13~15)가 있지만 만 9~24세 청소년 포함 가족 대상이라 현 초2는 아직 대상 밖이에요. 문의 061-830-8700.`,
+      url: `https://www.kari.re.kr/kor/153/spcCntr`
+    },
+    {
+      id: "jn_nysc_family",
+      region: "전남", subregion: "전남 고흥군", place: "국립청소년우주센터", category: "체험관",
+      title: `(2027년 겨울) 가족 우주과학캠프 · 2박 3일`,
+      target: `청소년(만 9~24세) 1명 이상 포함 가족 — 현 초2(만 8세)는 대상 밖 (참고로 담아 뒀어요)`,
+      period: `2027.1.13(수)~15(금) 2박 3일`,
+      apply: `접수 12.14~1.4 · 대기까지 신청마감 (46/60)`,
+      fee: `1인 200,800원 (7세 이하 미취학 50% 감면)`,
+      badge: `대상 연령 밖 · 마감`, badgeTone: "red", state: "idle",
+      note: `우주인 훈련 장비 체험·천체 관측·라이트 페인팅 등. 대상이 만 9세 이상이라 현 초2(만 8세)는 2027년에 만 9세가 될 때부터 해당돼요. 다음 기회(여름 캠프 등)를 기다려 보세요! 문의 061-830-1500.`,
+      url: `https://booking.kywa.or.kr/reservation/campReservationList.do?center=nysc`
+    },
+
+    /* ───────── 2026-12-22 추가: 다이어리 🧭 체험에서 옮긴 겨울 나들이 ───────── */
+    {
+      id: "dj_solomon_park",
+      region: "대전", subregion: "대전 유성구", place: "솔로몬 로파크", category: "체험관",
+      title: `법교육 테마공원 (모의재판 · 과학수사 · 모의국회)`,
+      target: `전 연령 · 체험 프로그램별 대상은 홈페이지 확인`,
+      period: `상시 (프로그램 일정은 홈페이지 확인)`,
+      apply: `무료 · 일부 체험 프로그램은 홈페이지 신청`,
+      fee: `무료`,
+      badge: `무료상시`, badgeTone: "green", state: "idle",
+      note: `법치사회의 자유·지혜·정의를 체험하는 법교육 테마공원이에요. 다이어리 체험 카드에서 옮겼어요 · 방문 전 일정 확인.`,
+      url: `https://solomon.lawnorder.go.kr/dj/front/main.do`
+    },
+    {
+      id: "cn_independence_hall",
+      region: "충남", subregion: "충남 천안시", place: "독립기념관", category: "박물관",
+      title: `독립기념관 (겨울 가족 관람)`,
+      target: `전 연령 (어린이 포함 가족)`,
+      period: `09:30~18:00 · 월 휴관 (공휴일 개관)`,
+      apply: `현장 관람`,
+      fee: `무료`,
+      badge: `무료 관람`, badgeTone: "green", state: "idle",
+      note: `한민족의 역사와 독립정신을 배우는 곳이에요. 다이어리 체험 카드에서 옮겼어요 · 방문 전 확인.`,
+      url: `https://i815.or.kr/`
+    },
+    {
+      id: "cn_baekje_complex",
+      region: "충남", subregion: "충남 부여군", place: "백제문화단지", category: "체험관",
+      title: `백제 왕궁 재현 — 사비궁 · 능사 · 백제역사문화관`,
+      target: `전 연령 (어린이 포함 가족)`,
+      period: `11~2월 09:00~17:00 · 월 휴관 (공휴일이면 다음 날), 1/1 휴관`,
+      apply: `현장 매표`,
+      fee: `일반 6,000원 · 청소년 4,500원 · 어린이 3,000원`,
+      badge: `겨울 17시까지`, badgeTone: "amber", state: "idle",
+      note: `백제 왕궁을 그대로 재현한 곳이에요. 다이어리 체험 카드에서 옮겼어요 · 방문 전 확인.`,
+      url: `https://www.bhm.or.kr/`
+    },
+    {
+      id: "cn_gongsanseong",
+      region: "충남", subregion: "충남 공주시", place: "공산성", category: "체험관",
+      title: `백제 왕성 공산성 성곽 산책`,
+      target: `전 연령 (어린이 포함 가족)`,
+      period: `상시 개방`,
+      apply: `현장 매표`,
+      fee: `일반 3,000원 · 청소년 2,000원 · 어린이 1,000원`,
+      badge: `상시 개방`, badgeTone: "green", state: "idle",
+      note: `성곽을 따라 걸으면 공주 시내가 한눈에 보여요. 다이어리 체험 카드에서 옮겼어요 · 방문 전 확인.`,
+      url: `https://tour.gongju.go.kr/`
+    },
+    {
+      id: "cn_gongju_hanok",
+      region: "충남", subregion: "충남 공주시", place: "공주 한옥마을", category: "체험관",
+      title: `공주 한옥마을 (구들장 체험 · 전통문화체험)`,
+      target: `전 연령 (어린이 포함 가족)`,
+      period: `상시 (숙박·체험 일정은 홈페이지 확인)`,
+      apply: `홈페이지 참고`,
+      fee: `홈페이지 참고`,
+      badge: `상시`, badgeTone: "green", state: "idle",
+      note: `전통 구들장으로 난방하는 신 한옥 마을이에요. 주말엔 전통혼례 구경도 볼 수 있어요. 다이어리 체험 카드에서 옮겼어요.`,
+      url: `https://www.gongju.go.kr/hanok/`
+    },
+    {
+      id: "cn_oeam_village",
+      region: "충남", subregion: "충남 아산시", place: "외암민속마을", category: "체험관",
+      title: `500년 고택 · 초가돌담길 외암민속마을`,
+      target: `전 연령 (어린이 포함 가족)`,
+      period: `09:00~17:30`,
+      apply: `현장 매표`,
+      fee: `일반 2,000원 · 어린이·청소년 1,000원`,
+      badge: `09:00~17:30`, badgeTone: "green", state: "idle",
+      note: `중요민속자료 고택과 5.3km 초가돌담이 남아 있는 민속마을이에요. 다이어리 체험 카드에서 옮겼어요 · 방문 전 확인.`,
+      url: `https://oeam.co.kr/`
+    },
+    {
+      id: "cn_hyeonchungsa",
+      region: "충남", subregion: "충남 아산시", place: "현충사", category: "체험관",
+      title: `충무공 이순신 장군 기념 — 현충사`,
+      target: `전 연령 (어린이 포함 가족)`,
+      period: `동절기(11~2월) 09:00~17:00 · 월 휴관`,
+      apply: `현장 관람`,
+      fee: `무료`,
+      badge: `무료 관람`, badgeTone: "green", state: "idle",
+      note: `이순신 장군의 영정을 모신 사당이에요. 다이어리 체험 카드에서 옮겼어요 · 방문 전 확인.`,
+      url: `https://hcs.khs.go.kr/`
+    }
+  ];
+
+  /* 💘 피피 강추 순위 — 작을수록 강추. 보드를 업데이트할 때마다 새로 매겨요 */
+  var REC = {
+    sj_saerom_newton: 1,
+    sj_eduku_kdream: 2,
+    dj_nsm_winterclass: 3,
+    dj_kids_center: 4,
+    cn_gongju_craft: 5,
+    sj_childmuseum_pig: 6,
+    sj_arboretum_winter: 7,
+    sj_kidsastro_family: 8,
+    cb_science_center: 9,
+    cn_science_edu: 10,
+    dj_edu_science: 11,
+    dj_solomon_park: 12,
+    jn_naro_center: 13,
+    cn_gongju_lib: 14,
+    dj_jinjam_lib: 15,
+    dj_astro_craft: 16,
+    jn_nysc_family: 17,
+    cb_chungju_weather: 18,
+    cb_nature_exhibit: 19,
+    sj_childmuseum_heart: 20,
+    dj_prehistory: 21,
+    dj_citymuseum: 22,
+    cn_gongju_gyeryong: 23,
+    dj_artmuseum: 24,
+    cb_cheongju_song: 25,
+    cb_artmuseum: 26,
+    cn_independence_hall: 27,
+    seo_omppang: 28,
+    seo_life_museum: 29,
+    seo_child_science: 30,
+    seo_seoul_science: 31,
+    seo_gwacheon: 32,
+    seo_cheonggye: 33,
+    seo_bukseoul: 34,
+    seo_national_child: 35,
+    cn_baekje_complex: 36,
+    cn_gongsanseong: 37,
+    cn_gongju_hanok: 38,
+    cn_oeam_village: 39,
+    cn_hyeonchungsa: 40,
+    busan_sciport: 41,
+    busan_sea_museum: 42,
+    busan_children_pia: 43,
+    busan_art: 44,
+    busan_library: 45,
+    cn_asan_lib: 46,
+  };
+
+  function pickBadge(id) {
+    var r = REC[id] || 999;
+    if (r <= 3) return '<div class="pickrow"><span class="pickrank top">💘 피피 강추 ' + r + '위</span></div>';
+    if (r <= 10) return '<div class="pickrow"><span class="pickrank">💘 피피 강추</span></div>';
+    return '';
+  }
+
+  var CATS = ["전체", "박물관", "미술관", "과학관", "도서관", "체험관"];
+  var REGIONS = ["지역 전체", "세종", "대전", "충남", "충북", "서울", "부산", "전남"];
+  var VIEWS = ["전체 보기", "접수·오픈 예정", "내 찜·신청만"];
+
+  var CAT_COLOR = {
+    "박물관": "var(--c-museum)",
+    "미술관": "var(--c-art)",
+    "과학관": "var(--c-science)",
+    "도서관": "var(--c-library)",
+    "체험관": "var(--c-experience)"
+  };
+
+  var state = { cat: "전체", region: "지역 전체", view: "전체 보기" };
+  var marks = {};
+
+  var listEl = document.getElementById("list");
+  var countsEl = document.getElementById("counts");
+  var resultEl = document.getElementById("resultLine");
+
+  function esc(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeUrl(u) {
+    return (typeof u === "string" && u.indexOf("https://") === 0) ? u : "#";
+  }
+
+  function readMark(id) {
+    try {
+      var raw = window.localStorage.getItem(PREFIX + id);
+      if (!raw) return { fav: false, applied: false, done: false };
+      var v = JSON.parse(raw);
+      return { fav: !!v.fav, applied: !!v.applied, done: !!v.done };
+    } catch (e) {
+      return { fav: false, applied: false, done: false };
+    }
+  }
+
+  function writeMark(id) {
+    try {
+      window.localStorage.setItem(PREFIX + id, JSON.stringify(marks[id]));
+    } catch (e) { /* 저장이 막혀 있으면 화면 상태만 유지 */ }
+  }
+
+  function hasAnyMark(m) { return !!(m.fav || m.applied || m.done); }
+
+  function matches(item) {
+    if (state.cat !== "전체" && item.category !== state.cat) return false;
+    if (state.region !== "지역 전체" && item.region !== state.region) return false;
+    if (state.view === "접수·오픈 예정" && !(item.state === "open" || item.state === "soon")) return false;
+    if (state.view === "내 찜·신청만" && !hasAnyMark(marks[item.id])) return false;
+    return true;
+  }
+
+  function chipRow(elId, options, current, onPick, labelOf) {
+    var box = document.getElementById(elId);
+    box.innerHTML = "";
+    options.forEach(function (opt) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.textContent = labelOf ? labelOf(opt) : opt;
+      b.setAttribute("aria-pressed", opt === current ? "true" : "false");
+      b.addEventListener("click", function () {
+        onPick(opt);
+        Array.prototype.forEach.call(box.children, function (c) {
+          c.setAttribute("aria-pressed", c === b ? "true" : "false");
+        });
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function cardHTML(item) {
+    var m = marks[item.id];
+    var dot = CAT_COLOR[item.category] || "var(--quiet)";
+    return '' +
+      '<article class="card" data-id="' + esc(item.id) + '">' +
+        '<div class="card-top">' +
+          '<span class="cat"><i class="dot" style="background:' + dot + '"></i>' + esc(item.category) + '</span>' +
+          '<span class="place">' + esc(item.subregion) + ' · ' + esc(item.place) + '</span>' +
+          '<span class="badge ' + esc(item.badgeTone) + '">' + esc(item.badge) + '</span>' +
+        '</div>' +
+        pickBadge(item.id) +
+        '<h2>' + esc(item.title) + '</h2>' +
+        '<dl class="meta">' +
+          '<div><dt>대상</dt><dd>' + esc(item.target) + '</dd></div>' +
+          '<div><dt>일정</dt><dd>' + esc(item.period) + '</dd></div>' +
+          '<div><dt>신청</dt><dd>' + esc(item.apply) + '</dd></div>' +
+          '<div><dt>비용</dt><dd>' + esc(item.fee) + '</dd></div>' +
+        '</dl>' +
+        '<p class="note">' + esc(item.note) + '</p>' +
+        '<div class="actions">' +
+          '<a class="open" href="' + esc(safeUrl(item.url)) + '" target="_blank" rel="noopener noreferrer">공식 페이지 열기 ↗</a>' +
+          '<div class="toggles">' +
+            '<button type="button" class="toggle" data-act="fav" aria-pressed="' + (m.fav ? "true" : "false") + '">' +
+              '<svg class="glyph" aria-hidden="true"><use href="#glyph-bookmark"></use></svg>찜</button>' +
+            '<button type="button" class="toggle" data-act="applied" aria-pressed="' + (m.applied ? "true" : "false") + '">' +
+              '<svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg>신청</button>' +
+            '<button type="button" class="toggle" data-act="done" aria-pressed="' + (m.done ? "true" : "false") + '">' +
+              '<svg class="glyph" aria-hidden="true"><use href="#glyph-check-circle"></use></svg>완료</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+  }
+
+  function renderList() {
+    var shown = DATA.filter(matches).sort(function (a, b) { return (REC[a.id] || 999) - (REC[b.id] || 999); });
+    if (shown.length === 0) {
+      listEl.innerHTML = '<div class="empty">조건에 맞는 곳이 없어요.<br>분야·지역·보기 필터를 바꿔 보세요.</div>';
+    } else {
+      listEl.innerHTML = shown.map(cardHTML).join("");
+    }
+    resultEl.textContent = shown.length === DATA.length
+      ? "💘 피피 강추 순 · 전체 " + DATA.length + "곳"
+      : "💘 피피 강추 순 · 조건에 맞는 " + shown.length + "곳 / 전체 " + DATA.length + "곳";
+  }
+
+  function updateCounts() {
+    var fav = 0, applied = 0, done = 0;
+    DATA.forEach(function (it) {
+      var m = marks[it.id];
+      if (m.fav) fav++;
+      if (m.applied) applied++;
+      if (m.done) done++;
+    });
+    countsEl.innerHTML = '전체 ' + DATA.length + '곳 <span class="sep">·</span> 찜 ' + fav +
+      ' <span class="sep">·</span> 신청 ' + applied + ' <span class="sep">·</span> 완료 ' + done;
+  }
+
+  DATA.forEach(function (it) { marks[it.id] = readMark(it.id); });
+
+  chipRow("f-cat", CATS, state.cat, function (v) { state.cat = v; renderList(); });
+  chipRow("f-region", REGIONS, state.region, function (v) { state.region = v; renderList(); });
+  chipRow("f-view", VIEWS, state.view, function (v) { state.view = v; renderList(); });
+
+  listEl.addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest("button.toggle") : null;
+    if (!btn) return;
+    var card = btn.closest(".card");
+    if (!card) return;
+    var id = card.getAttribute("data-id");
+    var act = btn.getAttribute("data-act");
+    if (!id || !marks[id] || !act) return;
+    marks[id][act] = !marks[id][act];
+    writeMark(id);
+    btn.setAttribute("aria-pressed", marks[id][act] ? "true" : "false");
+    updateCounts();
+    if (state.view === "내 찜·신청만" && !hasAnyMark(marks[id])) renderList();
+  });
+
+  updateCounts();
+  renderList();
+})();
+</script>
+</body>
+</html>
