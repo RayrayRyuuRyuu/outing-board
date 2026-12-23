@@ -371,7 +371,7 @@
   .open:active { transform: scale(.97); }
   .toggles {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
     min-width: 0;
   }
@@ -398,6 +398,11 @@
     background: var(--key);
     color: var(--on-key);
   }
+  /* 패스됨(패스함 보기에서만 보임) — 눌러서 되살리기 */
+  .toggle[data-act="pass"][aria-pressed="true"] {
+    background: var(--amber-bg);
+    color: var(--amber-fg);
+  }
   .glyph { width: 17px; height: 17px; flex: 0 0 auto; }
   .pickrow { margin: 2px 0 0; }
   .pickrank {
@@ -422,6 +427,53 @@
     line-height: 1.6;
   }
   .foot p { margin: 0 0 4px; }
+  /* 패스 토스트 */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: calc(100vw - 24px);
+    min-height: 48px;
+    padding: 5px 8px 5px 18px;
+    border-radius: 999px;
+    background: var(--key);
+    color: var(--on-key);
+    box-shadow: 0 10px 28px rgb(0 0 0 / .28);
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    animation: toast-in .18s ease-out;
+  }
+  .toast.no-undo { padding-right: 18px; }
+  .toast[hidden] { display: none; }
+  .toast .dot-sep { opacity: .5; font-weight: 400; }
+  .toast .dot-sep[hidden] { display: none; }
+  .toast-undo {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    min-height: 40px;
+    padding: 0 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform .12s ease-out;
+  }
+  .toast-undo:active { transform: scale(.96); }
+  .toast-undo[hidden] { display: none; }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translate(-50%, 8px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+  }
   :focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
@@ -435,6 +487,8 @@
     <symbol id="glyph-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></symbol>
     <symbol id="glyph-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></symbol>
     <symbol id="glyph-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></symbol>
+    <symbol id="glyph-skip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></symbol>
+    <symbol id="glyph-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></symbol>
   </defs>
 </svg>
 <main class="wrap">
@@ -473,6 +527,12 @@
     <p>💘 순서는 '피피 강추' 순 — 새로 생긴 체험 · 후기 좋은 곳 · 초2 아이에게 딱 맞는 것 · 마감 임박 순으로 매기고, 업데이트할 때마다 다시 매겨요.</p>
   </footer>
 </main>
+
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden>
+  <span id="toastMsg"></span>
+  <span class="dot-sep" id="toastSep" aria-hidden="true" hidden>·</span>
+  <button type="button" class="toast-undo" id="toastUndo" hidden>되돌리기</button>
+</div>
 
 <script>
 (function () {
@@ -1172,7 +1232,8 @@
     { kind: "always", glyph: "🏛️", label: "", aria: "상시 관람", short: "상시 관람" }
   ];
 
-  var state = { kind: "event", cat: "전체", region: "지역 전체", view: "전체 보기" };
+  var PASS_VIEW = "패스함";
+  var state = { kind: "event", cat: "전체", region: "지역 전체", view: "전체 보기", lastView: "전체 보기" };
   var marks = {};
 
   var tabsEl = document.getElementById("kindTabs");
@@ -1193,14 +1254,16 @@
     return (typeof u === "string" && u.indexOf("https://") === 0) ? u : "#";
   }
 
+  function emptyMark() { return { fav: false, applied: false, done: false, pass: false }; }
+
   function readMark(id) {
     try {
       var raw = window.localStorage.getItem(PREFIX + id);
-      if (!raw) return { fav: false, applied: false, done: false };
+      if (!raw) return emptyMark();
       var v = JSON.parse(raw);
-      return { fav: !!v.fav, applied: !!v.applied, done: !!v.done };
+      return { fav: !!v.fav, applied: !!v.applied, done: !!v.done, pass: !!v.pass };
     } catch (e) {
-      return { fav: false, applied: false, done: false };
+      return emptyMark();
     }
   }
 
@@ -1211,12 +1274,22 @@
   }
 
   function hasAnyMark(m) { return !!(m.fav || m.applied || m.done); }
+  function isPassed(id) { return !!(marks[id] && marks[id].pass); }
 
-  function kindCount(kind) {
+  function kindTotal(kind) {
     var n = 0;
     DATA.forEach(function (it) { if (it.kind === kind) n++; });
     return n;
   }
+
+  function kindPassCount(kind) {
+    var n = 0;
+    DATA.forEach(function (it) { if (it.kind === kind && isPassed(it.id)) n++; });
+    return n;
+  }
+
+  /* 탭 배지 = 패스한 곳을 뺀 남은 카드 수 */
+  function kindCount(kind) { return kindTotal(kind) - kindPassCount(kind); }
 
   function kindShort(kind) {
     for (var i = 0; i < KIND_TABS.length; i++) if (KIND_TABS[i].kind === kind) return KIND_TABS[i].short;
@@ -1253,17 +1326,24 @@
     });
   }
 
+  function ensureValidView() {
+    if (state.view === PASS_VIEW && kindPassCount(state.kind) === 0) {
+      state.view = state.lastView || "전체 보기";
+    }
+  }
+
   function pickKind(kind) {
     if (state.kind === kind) return;
     state.kind = kind;
-    renderKindTabs();
-    renderList();
+    refresh();
   }
 
   function matches(item) {
     if (item.kind !== state.kind) return false;
     if (state.cat !== "전체" && item.category !== state.cat) return false;
     if (state.region !== "지역 전체" && item.region !== state.region) return false;
+    if (state.view === PASS_VIEW) return isPassed(item.id);
+    if (isPassed(item.id)) return false;
     if (state.view === "접수·오픈 예정" && !(item.state === "open" || item.state === "soon")) return false;
     if (state.view === "내 찜·신청만" && !hasAnyMark(marks[item.id])) return false;
     return true;
@@ -1286,6 +1366,37 @@
       });
       box.appendChild(b);
     });
+  }
+
+  function renderViewChips() {
+    var box = document.getElementById("f-view");
+    box.innerHTML = "";
+    var opts = VIEWS.slice();
+    var passN = kindPassCount(state.kind);
+    if (passN > 0) opts.push(PASS_VIEW);
+    opts.forEach(function (opt) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.setAttribute("data-view", opt === PASS_VIEW ? "pass" : opt);
+      b.textContent = opt === PASS_VIEW ? "패스함 (" + passN + ")" : opt;
+      b.setAttribute("aria-pressed", opt === state.view ? "true" : "false");
+      b.addEventListener("click", function () { pickView(opt); });
+      box.appendChild(b);
+    });
+  }
+
+  function pickView(opt) {
+    if (opt === state.view) return;
+    if (opt === PASS_VIEW) {
+      state.lastView = state.view;
+      state.view = PASS_VIEW;
+    } else {
+      state.view = opt;
+      state.lastView = opt;
+    }
+    renderViewChips();
+    renderList();
   }
 
   function cardHTML(item) {
@@ -1316,46 +1427,119 @@
               '<svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg>신청</button>' +
             '<button type="button" class="toggle" data-act="done" aria-pressed="' + (m.done ? "true" : "false") + '">' +
               '<svg class="glyph" aria-hidden="true"><use href="#glyph-check-circle"></use></svg>완료</button>' +
+            '<button type="button" class="toggle" data-act="pass" aria-pressed="' + (m.pass ? "true" : "false") + '">' +
+              (m.pass
+                ? '<svg class="glyph" aria-hidden="true"><use href="#glyph-undo"></use></svg>복원'
+                : '<svg class="glyph" aria-hidden="true"><use href="#glyph-skip"></use></svg>패스') +
+            '</button>' +
           '</div>' +
         '</div>' +
       '</article>';
   }
 
   function renderList() {
-    var total = kindCount(state.kind);
+    var totalAll = kindTotal(state.kind);
+    var passN = kindPassCount(state.kind);
+    var total = totalAll - passN;
     var shortName = kindShort(state.kind);
     var shown = DATA.filter(matches).sort(function (a, b) { return (REC[a.id] || 999) - (REC[b.id] || 999); });
     listEl.setAttribute("data-kind", state.kind);
+    listEl.setAttribute("data-view", state.view);
     if (shown.length === 0) {
+      var title = "조건에 맞는 곳이 없어요.";
       var hint = "분야·지역·보기 필터를 바꿔 보세요.";
-      if (state.kind === "always" && state.view === "접수·오픈 예정") hint = "‘접수·오픈 예정’은 기간 한정 · 예약 탭에만 있어요.";
-      listEl.innerHTML = '<div class="empty">조건에 맞는 곳이 없어요.<br>' + esc(hint) + '</div>';
+      if (state.view === PASS_VIEW) {
+        title = passN === 0 ? "아직 패스한 곳이 없어요." : "패스한 곳 중 조건에 맞는 곳이 없어요.";
+        hint = passN === 0 ? "‘패스’를 누른 체험이 여기에 모여요." : "분야·지역 필터를 바꿔 보세요.";
+      } else if (state.kind === "always" && state.view === "접수·오픈 예정") {
+        hint = "‘접수·오픈 예정’은 기간 한정 · 예약 탭에만 있어요.";
+      }
+      listEl.innerHTML = '<div class="empty">' + esc(title) + '<br>' + esc(hint) + '</div>';
     } else {
       listEl.innerHTML = shown.map(cardHTML).join("");
     }
-    resultEl.textContent = shown.length === total
-      ? "💘 피피 강추 순 · " + shortName + " " + total + "곳"
-      : "💘 피피 강추 순 · 조건에 맞는 " + shown.length + "곳 / " + shortName + " " + total + "곳";
+    if (state.view === PASS_VIEW) {
+      resultEl.textContent = "패스한 곳 · " + shown.length + "곳 / " + shortName + " 전체 " + totalAll + "곳";
+    } else if (shown.length === total) {
+      resultEl.textContent = "💘 피피 강추 순 · " + shortName + " " + total + "곳" +
+        (passN ? " (패스 " + passN + "곳 숨김)" : "");
+    } else {
+      resultEl.textContent = "💘 피피 강추 순 · 조건에 맞는 " + shown.length + "곳 / " + shortName + " " + total + "곳" +
+        (passN ? " (패스 " + passN + "곳 숨김)" : "");
+    }
   }
 
   function updateCounts() {
-    var fav = 0, applied = 0, done = 0;
+    var fav = 0, applied = 0, done = 0, pass = 0;
     DATA.forEach(function (it) {
       var m = marks[it.id];
       if (m.fav) fav++;
       if (m.applied) applied++;
       if (m.done) done++;
+      if (m.pass) pass++;
     });
     countsEl.innerHTML = '전체 ' + DATA.length + '곳 <span class="sep">·</span> 찜 ' + fav +
-      ' <span class="sep">·</span> 신청 ' + applied + ' <span class="sep">·</span> 완료 ' + done;
+      ' <span class="sep">·</span> 신청 ' + applied + ' <span class="sep">·</span> 완료 ' + done +
+      ' <span class="sep">·</span> 패스 ' + pass;
   }
+
+  function refresh() {
+    ensureValidView();
+    renderKindTabs();
+    renderViewChips();
+    updateCounts();
+    renderList();
+  }
+
+  /* 토스트 — 패스 직후 ‘되돌리기’ 한 번으로 오터치를 되돌릴 수 있어요 */
+  var toastEl = document.getElementById("toast");
+  var toastMsgEl = document.getElementById("toastMsg");
+  var toastSepEl = document.getElementById("toastSep");
+  var toastUndoBtn = document.getElementById("toastUndo");
+  var toastTimer = 0;
+  var toastUndoId = null;
+
+  function hideToast() {
+    if (toastTimer) { clearTimeout(toastTimer); toastTimer = 0; }
+    toastEl.hidden = true;
+    toastUndoId = null;
+  }
+
+  function showToast(msg, undoId, undoLabel) {
+    if (toastTimer) clearTimeout(toastTimer);
+    toastMsgEl.textContent = msg;
+    toastUndoId = undoId || null;
+    toastUndoBtn.hidden = !toastUndoId;
+    toastSepEl.hidden = !toastUndoId;
+    toastEl.classList.toggle("no-undo", !toastUndoId);
+    if (toastUndoId) toastUndoBtn.textContent = undoLabel || "되돌리기";
+    toastEl.hidden = false;
+    /* 같은 문구가 연달아 떠도 등장 애니메이션을 다시 시작 */
+    toastEl.style.animation = "none";
+    void toastEl.offsetWidth;
+    toastEl.style.animation = "";
+    toastTimer = setTimeout(hideToast, toastUndoId ? 6000 : 3200);
+  }
+
+  function setPass(id, value) {
+    if (!marks[id]) return;
+    marks[id].pass = !!value;
+    writeMark(id);
+  }
+
+  toastUndoBtn.addEventListener("click", function () {
+    var id = toastUndoId;
+    hideToast();
+    if (!id || !marks[id]) return;
+    setPass(id, false);
+    refresh();
+    showToast("복원했어요 · 목록에 다시 넣었어요");
+  });
 
   DATA.forEach(function (it) { marks[it.id] = readMark(it.id); });
 
-  renderKindTabs();
   chipRow("f-cat", CATS, state.cat, function (v) { state.cat = v; renderList(); });
   chipRow("f-region", REGIONS, state.region, function (v) { state.region = v; renderList(); });
-  chipRow("f-view", VIEWS, state.view, function (v) { state.view = v; renderList(); });
 
   listEl.addEventListener("click", function (e) {
     var btn = e.target.closest ? e.target.closest("button.toggle") : null;
@@ -1365,6 +1549,14 @@
     var id = card.getAttribute("data-id");
     var act = btn.getAttribute("data-act");
     if (!id || !marks[id] || !act) return;
+    if (act === "pass") {
+      var willPass = !marks[id].pass;
+      setPass(id, willPass);
+      refresh();
+      if (willPass) showToast("패스했어요", id, "되돌리기");
+      else showToast("복원했어요 · 목록에 다시 넣었어요");
+      return;
+    }
     marks[id][act] = !marks[id][act];
     writeMark(id);
     btn.setAttribute("aria-pressed", marks[id][act] ? "true" : "false");
@@ -1372,8 +1564,7 @@
     if (state.view === "내 찜·신청만" && !hasAnyMark(marks[id])) renderList();
   });
 
-  updateCounts();
-  renderList();
+  refresh();
 })();
 </script>
 </body>
