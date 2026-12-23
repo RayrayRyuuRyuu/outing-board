@@ -119,6 +119,67 @@
   }
   .hero-count .sep { color: rgb(255 255 255 / .45); font-weight: 400; }
 
+  /* 메인 탭 — 기간 한정 · 예약 / 🏛️ 상시 관람 */
+  .kindbar {
+    position: sticky;
+    top: 8px;
+    z-index: 10;
+    display: flex;
+    gap: 6px;
+    background: var(--card);
+    border-radius: 18px;
+    padding: 6px;
+    box-shadow: 0 6px 18px rgb(0 0 0 / .09);
+    min-width: 0;
+  }
+  .kindtab {
+    appearance: none;
+    border: none;
+    background: var(--fill);
+    color: var(--quiet);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: 13px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+    white-space: nowrap;
+    min-width: 0;
+    transition: transform .12s ease-out, background-color .16s ease-out, color .16s ease-out;
+  }
+  .kindtab:active { transform: scale(.98); }
+  .kindtab[data-kind="event"] { flex: 1 1 auto; }
+  .kindtab[data-kind="always"] { flex: 0 0 auto; padding: 0 15px; }
+  .kindtab[data-kind="always"] .seg-label { font-size: 20px; line-height: 1; }
+  .kindtab[aria-selected="true"] {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .kindtab .seg-label { display: inline-flex; align-items: center; gap: 5px; }
+  .kindtab .seg-n {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .kindtab[aria-selected="true"] .seg-n {
+    background: var(--on-key);
+    color: var(--key);
+  }
+
   /* 필터 */
   .filters {
     background: var(--card);
@@ -379,9 +440,11 @@
 <main class="wrap">
   <header class="hero">
     <h1>나들이 체험 보드</h1>
-    <p class="hero-sub">세종·대전·충남·충북·서울·부산·전남 · 2026-12-22 업데이트 · 💘 피피 강추 순</p>
+    <p class="hero-sub">세종·대전·충남·충북·서울·부산·전남 · 2026-12-24 업데이트 · 💘 피피 강추 순</p>
     <p class="hero-count" id="counts" aria-live="polite">전체 0곳 · 찜 0 · 신청 0 · 완료 0</p>
   </header>
+
+  <div class="kindbar" id="kindTabs" role="tablist" aria-label="보기 구분"></div>
 
   <section class="filters" aria-label="필터">
     <div class="frow" role="group" aria-label="분야">
@@ -421,6 +484,7 @@
     /* ───────── 세종 ───────── */
     {
       id: "sj_saerom_newton",
+      kind: "event",
       region: "세종", subregion: "세종 새롬동", place: "새롬청소년센터", category: "체험관",
       title: `「뉴턴의 상상실험실」 2026 청소년동아리 겨울방학 멘토링`,
       target: `2017~2018년생 (현 초2 딱 맞음) · 5회기 별개, 중복 신청 가능`,
@@ -433,6 +497,7 @@
     },
     {
       id: "sj_eduku_kdream",
+      kind: "event",
       region: "세종", subregion: "세종 조치원읍", place: "세종시교육청 교육문화원", category: "체험관",
       title: `2027 겨울방학 꿈틀클래스`,
       target: `유아(2020·21년생)~초·중·고·가족 · 초1~3 '꿈틀 캠프'·'꿈틀 배움터' 포함 (2026학년도 기준 → 현 초2 해당)`,
@@ -445,6 +510,7 @@
     },
     {
       id: "sj_arboretum_winter",
+      kind: "event",
       region: "세종", subregion: "세종 수목원로", place: "국립세종수목원", category: "체험관",
       title: `겨울 전시 「겨울, 마음 조각집」 & 크리스마스 무료개장`,
       target: `전 연령 (어린이 포함 가족)`,
@@ -457,6 +523,7 @@
     },
     {
       id: "sj_childmuseum_heart",
+      kind: "event",
       region: "세종", subregion: "세종 어진동", place: "국립어린이박물관", category: "박물관",
       title: `기획전 「마음이 궁금해」`,
       target: `5세~12세 (현 초2 해당)`,
@@ -469,6 +536,7 @@
     },
     {
       id: "sj_childmuseum_pig",
+      kind: "event",
       region: "세종", subregion: "세종 어진동", place: "국립어린이박물관", category: "박물관",
       title: `국제교류전 「볼 빨간 돼지의 종이 모험」`,
       target: `어린이 동반 가족 (현 초2 포함)`,
@@ -483,6 +551,7 @@
     /* ───────── 대전 ───────── */
     {
       id: "dj_nsm_winterclass",
+      kind: "event",
       region: "대전", subregion: "대전 유성구", place: "국립중앙과학관", category: "과학관",
       title: `2027 겨울방학 과학교실`,
       target: `유아(5세)~중학생 · 초1~2 반 있음 (2026학년도 기준 → 현 초2 해당)`,
@@ -495,6 +564,7 @@
     },
     {
       id: "dj_kids_center",
+      kind: "event",
       region: "대전", subregion: "대전 유성구", place: "대전어린이회관", category: "체험관",
       title: `겨울방학 아동전문프로그램 (리틀쉐프 요리 · 마술 · 과학 · 씽크블럭)`,
       target: `4세 이상(요리) / 6세 이상(마술·과학·블럭) → 현 초2 해당 · 보호자 1명 참여(예약 필수)`,
@@ -507,6 +577,7 @@
     },
     {
       id: "dj_edu_science",
+      kind: "event",
       region: "대전", subregion: "대전 유성구", place: "대전교육과학연구원 과학체험관", category: "과학관",
       title: `1월 전시관 관람 (기초·미래과학관 / 놀이과학관)`,
       target: `놀이과학관 만 3세~초2학년 (딱 맞음) · 기초·미래과학관 유아~일반`,
@@ -519,6 +590,7 @@
     },
     {
       id: "dj_jinjam_lib",
+      kind: "event",
       region: "대전", subregion: "대전 유성구", place: "진잠도서관", category: "도서관",
       title: `1~2학년 겨울방학 특강 「할머니 옷장에 역사가 숨어 있어요」`,
       target: `초등 1~2학년 (딱 맞음) · 15명`,
@@ -531,6 +603,7 @@
     },
     {
       id: "dj_prehistory",
+      kind: "event",
       region: "대전", subregion: "대전 유성구", place: "대전선사박물관", category: "박물관",
       title: `특별전 「노은동, 청동기시대의 집」`,
       target: `전 연령 (초2 가족 관람 가능)`,
@@ -543,6 +616,7 @@
     },
     {
       id: "dj_citymuseum",
+      kind: "event",
       region: "대전", subregion: "대전 유성구", place: "대전시립박물관", category: "박물관",
       title: `특별전 「조선 선비 인생게임」`,
       target: `전 연령 · 승경도놀이 직접 체험 (현 초2 OK)`,
@@ -555,6 +629,7 @@
     },
     {
       id: "dj_artmuseum",
+      kind: "event",
       region: "대전", subregion: "대전 유성구", place: "대전시립미술관", category: "미술관",
       title: `지역미술조명사업III 「선과 색, 지역의 기억」`,
       target: `전 연령 (보호자 동반 관람)`,
@@ -569,6 +644,7 @@
     /* ───────── 충남 ───────── */
     {
       id: "cn_gongju_gyeryong",
+      kind: "event",
       region: "충남", subregion: "충남 공주시", place: "국립공주박물관", category: "박물관",
       title: `특별전 「한국의 영산, 계룡산」`,
       target: `전 연령 (초2 가족 관람 가능)`,
@@ -581,6 +657,7 @@
     },
     {
       id: "cn_gongju_craft",
+      kind: "event",
       region: "충남", subregion: "충남 공주시", place: "국립공주박물관", category: "박물관",
       title: `[특별전 연계] 우리 가족 슬기로운 공작생활 – 생태계의 터전 계룡산`,
       target: `초등학교 이상 어린이 동반 가족 (현 초2 해당) · 회차 30명`,
@@ -593,6 +670,7 @@
     },
     {
       id: "cn_science_edu",
+      kind: "event",
       region: "충남", subregion: "충남 아산시", place: "충청남도교육청과학교육원", category: "과학관",
       title: `겨울방학 중 과학탐구교실`,
       target: `유아(보호자 동반)·초1~6·중학생 학년별 (현 초2 해당)`,
@@ -605,6 +683,7 @@
     },
     {
       id: "cn_gongju_lib",
+      kind: "event",
       region: "충남", subregion: "충남 공주시", place: "공주도서관", category: "도서관",
       title: `2027 겨울방학 독서교실 「책 읽는 꼬마 로봇 과학자 Ⅱ」`,
       target: `초등 1~2학년 (딱 맞음) · 12명`,
@@ -617,6 +696,7 @@
     },
     {
       id: "cn_asan_lib",
+      kind: "event",
       region: "충남", subregion: "충남 아산시", place: "아산도서관", category: "도서관",
       title: `겨울독서교실 ① 「독서오락실! 다섯 가지 독서의 즐거움」`,
       target: `초등 1~2학년 (딱 맞음) · 15명`,
@@ -631,6 +711,7 @@
     /* ───────── 충북 ───────── */
     {
       id: "cb_cheongju_song",
+      kind: "event",
       region: "충북", subregion: "충북 청주시 상당구", place: "국립청주박물관", category: "박물관",
       title: `테마전 「우암 송시열의 마지막 당부 直 곧음」`,
       target: `전 연령 (초2 가족 관람 가능)`,
@@ -643,6 +724,7 @@
     },
     {
       id: "cb_artmuseum",
+      kind: "event",
       region: "충북", subregion: "충북 청주시", place: "청주시립미술관", category: "미술관",
       title: `기획전 「세상의 모든 것—시들고 피어나고 그렇게 살아가고」`,
       target: `전 연령 · 18세 이하 무료 (현 초2 OK)`,
@@ -655,6 +737,7 @@
     },
     {
       id: "cb_nature_exhibit",
+      kind: "event",
       region: "충북", subregion: "충북 청주시 상당구", place: "충북자연과학교육원", category: "과학관",
       title: `2026 기획전시 「생각 중」`,
       target: `도내 학생·보호자·일반 (현 초2 OK)`,
@@ -667,6 +750,7 @@
     },
     {
       id: "cb_science_center",
+      kind: "always",
       region: "충북", subregion: "충북 청주시 상당구", place: "충북과학체험관", category: "과학관",
       title: `상설 체험관 (새 체험물 개장)`,
       target: `유아~초등 (현 초2 OK)`,
@@ -679,6 +763,7 @@
     },
     {
       id: "cb_chungju_weather",
+      kind: "always",
       region: "충북", subregion: "충북 충주시", place: "국립충주기상과학관", category: "과학관",
       title: `겨울방학 자유 관람 (1~2월)`,
       target: `전 연령 · 7~18세 1,000원, 6세 이하 무료 (현 초2 해당)`,
@@ -693,6 +778,7 @@
     /* ───────── 서울 ───────── */
     {
       id: "seo_gwacheon",
+      kind: "event",
       region: "서울", subregion: "경기 과천시", place: "국립과천과학관", category: "과학관",
       title: `2027 겨울방학 특별 개인교육`,
       target: `예비 초2~3 (2018~2019년생) 반 포함 → 2018년생 현 초2 해당`,
@@ -705,6 +791,7 @@
     },
     {
       id: "seo_child_science",
+      kind: "event",
       region: "서울", subregion: "서울 종로구", place: "국립어린이과학관", category: "과학관",
       title: `2027 겨울방학 과학탐구`,
       target: `초등 1~4학년 (2026학년도 기준 · 초1~2 반 있음 → 현 초2 해당)`,
@@ -717,6 +804,7 @@
     },
     {
       id: "seo_seoul_science",
+      kind: "event",
       region: "서울", subregion: "서울 노원구", place: "서울시립과학관", category: "과학관",
       title: `(가족 과정) 내 손 안의 과학, 겨울을 담다`,
       target: `가족 2인 이상 (보호자 1인 + 예비 초등 2학년 이상 → 2018년생 예비 초3 해당)`,
@@ -729,6 +817,7 @@
     },
     {
       id: "seo_bukseoul",
+      kind: "always",
       region: "서울", subregion: "서울 노원구", place: "서울시립 북서울미술관", category: "미술관",
       title: `Buk SeMA 어린이 방학 프로그램 「배낭 탐험가!」`,
       target: `만 3세~초등학생 (보호자 동반 → 현 초2 해당)`,
@@ -741,6 +830,7 @@
     },
     {
       id: "seo_cheonggye",
+      kind: "event",
       region: "서울", subregion: "서울 성동구", place: "청계천박물관", category: "박물관",
       title: `2027 겨울방학 가족 교육 「뚝딱뚝딱! 청계천 판잣집」`,
       target: `예비 초등 2~4학년 동반 직계가족 (가족 2~4명) → 현 초2 해당`,
@@ -753,6 +843,7 @@
     },
     {
       id: "seo_life_museum",
+      kind: "event",
       region: "서울", subregion: "서울 노원구", place: "서울생활사박물관", category: "박물관",
       title: `겨울방학 「조각조각 가족이야기 엮기 – 공릉동 할아버지·할머니댁 나들이」`,
       target: `초등학생 동반 가족 (회당 10가족 20명 내외 → 현 초2 해당)`,
@@ -765,6 +856,7 @@
     },
     {
       id: "seo_omppang",
+      kind: "always",
       region: "서울", subregion: "서울 노원구", place: "서울생활사박물관", category: "체험관",
       title: `어린이체험실 「옴팡」 개인 관람 예약`,
       target: `보호자 동반 36개월~초등학생 (현 초2 해당)`,
@@ -777,6 +869,7 @@
     },
     {
       id: "seo_national_child",
+      kind: "always",
       region: "서울", subregion: "서울 용산구", place: "국립중앙박물관 어린이박물관", category: "박물관",
       title: `어린이박물관 상설 관람`,
       target: `어린이 동반 가족 (현 초2 OK)`,
@@ -791,6 +884,7 @@
     /* ───────── 부산 ───────── */
     {
       id: "busan_sciport",
+      kind: "event",
       region: "부산", subregion: "부산 기장군", place: "국립부산과학관", category: "과학관",
       title: `2027 겨울학기 개인교육`,
       target: `2027년 기준 예비 초3(2018년생)~ → 2018년생은 '예비 초3 이상'으로 신청`,
@@ -803,6 +897,7 @@
     },
     {
       id: "busan_sea_museum",
+      kind: "event",
       region: "부산", subregion: "부산 영도구", place: "국립해양박물관", category: "박물관",
       title: `기획전 「바닷길이 바꾼 세계」 + 어린이박물관`,
       target: `전 연령 · 어린이박물관은 6~10세 중심 (현 초2 해당)`,
@@ -815,6 +910,7 @@
     },
     {
       id: "busan_art",
+      kind: "event",
       region: "부산", subregion: "부산 해운대구", place: "부산시립미술관", category: "미술관",
       title: `어린이갤러리 《안전기지 Safe Base》`,
       target: `어린이·가족 (현 초2 OK)`,
@@ -827,6 +923,7 @@
     },
     {
       id: "busan_library",
+      kind: "event",
       region: "부산", subregion: "부산 부산진구", place: "부산시민도서관", category: "도서관",
       title: `방학특강 「깔깔 책 읽기 교실(초 1~2)」`,
       target: `초등 1~2학년 (딱 맞음) · 15명`,
@@ -839,6 +936,7 @@
     },
     {
       id: "busan_children_pia",
+      kind: "always",
       region: "부산", subregion: "부산 부산진구", place: "부산광역시교육청어린이창의교육관", category: "체험관",
       title: `전시관 관람 & 전시 체험프로그램`,
       target: `어린이 동반 가족 (5세 이상 체험 · 8세 이상 VR 등 → 현 초2 해당)`,
@@ -852,6 +950,7 @@
     /* ───────── 2026-12-22 추가: 우주·천문 체험 ───────── */
     {
       id: "sj_kidsastro_family",
+      kind: "event",
       region: "세종", subregion: "세종 장군면", place: "세종어린이천문대", category: "과학관",
       title: `「가족과 함께하는 우주여행」 겨울밤 천체관측`,
       target: `가족(보호자 동반) · 초등 자녀 포함 가족 (최대 7가족)`,
@@ -864,6 +963,7 @@
     },
     {
       id: "dj_astro_craft",
+      kind: "event",
       region: "대전", subregion: "대전 유성구", place: "대전시민천문대", category: "과학관",
       title: `2027 겨울방학 천문공작교실`,
       target: `초등 3학년 이상 (※ 현 초2는 아직 해당 안 됨 — 3월 이후 참고)`,
@@ -878,6 +978,7 @@
     /* ───────── 2026-12-22 추가: 나로호 쏘아올린 곳 (전남 고흥) ───────── */
     {
       id: "jn_naro_center",
+      kind: "always",
       region: "전남", subregion: "전남 고흥군", place: "나로우주센터 우주과학관", category: "과학관",
       title: `나로우주센터 우주과학관 (나로호 쏘아올린 곳)`,
       target: `전 연령 · 어린이·청소년(8~19세) 2,000원, 7세 이하 무료`,
@@ -890,6 +991,7 @@
     },
     {
       id: "jn_nysc_family",
+      kind: "event",
       region: "전남", subregion: "전남 고흥군", place: "국립청소년우주센터", category: "체험관",
       title: `(2027년 겨울) 가족 우주과학캠프 · 2박 3일`,
       target: `청소년(만 9~24세) 1명 이상 포함 가족 — 현 초2(만 8세)는 대상 밖 (참고로 담아 뒀어요)`,
@@ -904,6 +1006,7 @@
     /* ───────── 2026-12-22 추가: 다이어리 🧭 체험에서 옮긴 겨울 나들이 ───────── */
     {
       id: "dj_solomon_park",
+      kind: "always",
       region: "대전", subregion: "대전 유성구", place: "솔로몬 로파크", category: "체험관",
       title: `법교육 테마공원 (모의재판 · 과학수사 · 모의국회)`,
       target: `전 연령 · 체험 프로그램별 대상은 홈페이지 확인`,
@@ -916,6 +1019,7 @@
     },
     {
       id: "cn_independence_hall",
+      kind: "always",
       region: "충남", subregion: "충남 천안시", place: "독립기념관", category: "박물관",
       title: `독립기념관 (겨울 가족 관람)`,
       target: `전 연령 (어린이 포함 가족)`,
@@ -928,6 +1032,7 @@
     },
     {
       id: "cn_baekje_complex",
+      kind: "always",
       region: "충남", subregion: "충남 부여군", place: "백제문화단지", category: "체험관",
       title: `백제 왕궁 재현 — 사비궁 · 능사 · 백제역사문화관`,
       target: `전 연령 (어린이 포함 가족)`,
@@ -940,6 +1045,7 @@
     },
     {
       id: "cn_gongsanseong",
+      kind: "always",
       region: "충남", subregion: "충남 공주시", place: "공산성", category: "체험관",
       title: `백제 왕성 공산성 성곽 산책`,
       target: `전 연령 (어린이 포함 가족)`,
@@ -952,6 +1058,7 @@
     },
     {
       id: "cn_gongju_hanok",
+      kind: "always",
       region: "충남", subregion: "충남 공주시", place: "공주 한옥마을", category: "체험관",
       title: `공주 한옥마을 (구들장 체험 · 전통문화체험)`,
       target: `전 연령 (어린이 포함 가족)`,
@@ -964,6 +1071,7 @@
     },
     {
       id: "cn_oeam_village",
+      kind: "always",
       region: "충남", subregion: "충남 아산시", place: "외암민속마을", category: "체험관",
       title: `500년 고택 · 초가돌담길 외암민속마을`,
       target: `전 연령 (어린이 포함 가족)`,
@@ -976,6 +1084,7 @@
     },
     {
       id: "cn_hyeonchungsa",
+      kind: "always",
       region: "충남", subregion: "충남 아산시", place: "현충사", category: "체험관",
       title: `충무공 이순신 장군 기념 — 현충사`,
       target: `전 연령 (어린이 포함 가족)`,
@@ -1057,9 +1166,16 @@
     "체험관": "var(--c-experience)"
   };
 
-  var state = { cat: "전체", region: "지역 전체", view: "전체 보기" };
+  /* 메인 탭 — kind: "event"(기간 한정 · 예약) / "always"(🏛️ 상시 관람) */
+  var KIND_TABS = [
+    { kind: "event", glyph: "🎟️", label: "기간 한정 · 예약", aria: "기간 한정 · 예약", short: "기간 한정 · 예약" },
+    { kind: "always", glyph: "🏛️", label: "", aria: "상시 관람", short: "상시 관람" }
+  ];
+
+  var state = { kind: "event", cat: "전체", region: "지역 전체", view: "전체 보기" };
   var marks = {};
 
+  var tabsEl = document.getElementById("kindTabs");
   var listEl = document.getElementById("list");
   var countsEl = document.getElementById("counts");
   var resultEl = document.getElementById("resultLine");
@@ -1096,7 +1212,56 @@
 
   function hasAnyMark(m) { return !!(m.fav || m.applied || m.done); }
 
+  function kindCount(kind) {
+    var n = 0;
+    DATA.forEach(function (it) { if (it.kind === kind) n++; });
+    return n;
+  }
+
+  function kindShort(kind) {
+    for (var i = 0; i < KIND_TABS.length; i++) if (KIND_TABS[i].kind === kind) return KIND_TABS[i].short;
+    return "";
+  }
+
+  function renderKindTabs() {
+    tabsEl.innerHTML = "";
+    KIND_TABS.forEach(function (t) {
+      var n = kindCount(t.kind);
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "kindtab";
+      b.setAttribute("role", "tab");
+      b.setAttribute("data-kind", t.kind);
+      b.setAttribute("aria-controls", "list");
+      b.setAttribute("aria-selected", state.kind === t.kind ? "true" : "false");
+      b.setAttribute("tabindex", state.kind === t.kind ? "0" : "-1");
+      b.setAttribute("aria-label", t.aria + " " + n + "곳");
+      b.innerHTML = '<span class="seg-label">' + t.glyph + (t.label ? " " + esc(t.label) : "") + '</span>' +
+        '<span class="seg-n">' + n + '</span>';
+      b.addEventListener("click", function () { pickKind(t.kind); });
+      b.addEventListener("keydown", function (e) {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        e.preventDefault();
+        var idx = 0;
+        KIND_TABS.forEach(function (x, i) { if (x.kind === t.kind) idx = i; });
+        var next = KIND_TABS[(idx + (e.key === "ArrowRight" ? 1 : KIND_TABS.length - 1)) % KIND_TABS.length];
+        pickKind(next.kind);
+        var nb = tabsEl.querySelector('[data-kind="' + next.kind + '"]');
+        if (nb) nb.focus();
+      });
+      tabsEl.appendChild(b);
+    });
+  }
+
+  function pickKind(kind) {
+    if (state.kind === kind) return;
+    state.kind = kind;
+    renderKindTabs();
+    renderList();
+  }
+
   function matches(item) {
+    if (item.kind !== state.kind) return false;
     if (state.cat !== "전체" && item.category !== state.cat) return false;
     if (state.region !== "지역 전체" && item.region !== state.region) return false;
     if (state.view === "접수·오픈 예정" && !(item.state === "open" || item.state === "soon")) return false;
@@ -1127,7 +1292,7 @@
     var m = marks[item.id];
     var dot = CAT_COLOR[item.category] || "var(--quiet)";
     return '' +
-      '<article class="card" data-id="' + esc(item.id) + '">' +
+      '<article class="card" data-id="' + esc(item.id) + '" data-kind="' + esc(item.kind) + '">' +
         '<div class="card-top">' +
           '<span class="cat"><i class="dot" style="background:' + dot + '"></i>' + esc(item.category) + '</span>' +
           '<span class="place">' + esc(item.subregion) + ' · ' + esc(item.place) + '</span>' +
@@ -1157,15 +1322,20 @@
   }
 
   function renderList() {
+    var total = kindCount(state.kind);
+    var shortName = kindShort(state.kind);
     var shown = DATA.filter(matches).sort(function (a, b) { return (REC[a.id] || 999) - (REC[b.id] || 999); });
+    listEl.setAttribute("data-kind", state.kind);
     if (shown.length === 0) {
-      listEl.innerHTML = '<div class="empty">조건에 맞는 곳이 없어요.<br>분야·지역·보기 필터를 바꿔 보세요.</div>';
+      var hint = "분야·지역·보기 필터를 바꿔 보세요.";
+      if (state.kind === "always" && state.view === "접수·오픈 예정") hint = "‘접수·오픈 예정’은 기간 한정 · 예약 탭에만 있어요.";
+      listEl.innerHTML = '<div class="empty">조건에 맞는 곳이 없어요.<br>' + esc(hint) + '</div>';
     } else {
       listEl.innerHTML = shown.map(cardHTML).join("");
     }
-    resultEl.textContent = shown.length === DATA.length
-      ? "💘 피피 강추 순 · 전체 " + DATA.length + "곳"
-      : "💘 피피 강추 순 · 조건에 맞는 " + shown.length + "곳 / 전체 " + DATA.length + "곳";
+    resultEl.textContent = shown.length === total
+      ? "💘 피피 강추 순 · " + shortName + " " + total + "곳"
+      : "💘 피피 강추 순 · 조건에 맞는 " + shown.length + "곳 / " + shortName + " " + total + "곳";
   }
 
   function updateCounts() {
@@ -1182,6 +1352,7 @@
 
   DATA.forEach(function (it) { marks[it.id] = readMark(it.id); });
 
+  renderKindTabs();
   chipRow("f-cat", CATS, state.cat, function (v) { state.cat = v; renderList(); });
   chipRow("f-region", REGIONS, state.region, function (v) { state.region = v; renderList(); });
   chipRow("f-view", VIEWS, state.view, function (v) { state.view = v; renderList(); });
